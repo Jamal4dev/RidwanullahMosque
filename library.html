@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Islamic Digital Library | Ridwanullah Central Mosque</title>
+  <meta name="description" content="Browse a small, curated directory of English and Arabic Islamic books hosted by external libraries. Read and download from the original source." />
+  <meta name="theme-color" content="#0f3d2e" />
+  <link rel="canonical" href="https://ridwanullahikorodu.netlify.app/library.html" />
+  <link rel="icon" href="/images/profile.jpeg" type="image/jpeg" />
+  <meta property="og:title" content="Islamic Digital Library | Ridwanullah Central Mosque" />
+  <meta property="og:description" content="A curated directory of English and Arabic Islamic books linked to their original libraries." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ridwanullahikorodu.netlify.app/library.html" />
+  <meta property="og:image" content="https://ridwanullahikorodu.netlify.app/images/profile.jpeg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="library.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html#home" class="brand" aria-label="Ridwanullah Central Mosque home">
+        <img class="profile-image" src="images/profile.jpeg" alt="Ridwanullah Central Mosque building" />
+        <div>
+          <span class="brand-name">Ridwanullah Central Mosque</span>
+          <span class="brand-location">Ikorodu, Lagos</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" id="mainNavigation" aria-label="Main navigation">
+        <a href="index.html#home">Home</a>
+        <a href="index.html#about">About</a>
+        <a href="index.html#prayer-times">Prayer Times</a>
+        <a href="index.html#knowledge">Knowledge</a>
+        <a href="library.html" aria-current="page">Islamic Library</a>
+        <a href="index.html#events">Events</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">
+          <span class="theme-toggle-label">🌙 Dark mode</span>
+        </button>
+        <button class="menu-toggle" type="button" aria-label="Open menu" aria-controls="mainNavigation" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="library-hero">
+      <div class="container library-hero-content">
+        <div>
+          <p class="eyebrow">Learning resources</p>
+          <h1>Islamic Digital Library</h1>
+          <p class="library-intro">Discover selected English and Arabic books hosted by established external libraries. Read or download them from the original source; this website does not copy or host their publications.</p>
+          <a class="btn btn-primary" href="#catalogue">Explore the catalogue</a>
+        </div>
+        <aside class="library-hero-note">
+          <span class="library-note-mark" aria-hidden="true">اقرأ</span>
+          <p>Browse at your own pace</p>
+          <span>Independent sources · Original-host links</span>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section-light library-featured" aria-labelledby="featured-heading">
+      <div class="container section-header">
+        <div>
+          <p class="section-label">A place to begin</p>
+          <h2 id="featured-heading">Featured books</h2>
+        </div>
+      </div>
+      <div class="container book-grid featured-grid" id="featuredBooks"></div>
+    </section>
+
+    <section class="section-soft library-catalogue" id="catalogue">
+      <div class="container section-header">
+        <div>
+          <p class="section-label">Browse the collection</p>
+          <h2>Find a book by topic or language</h2>
+        </div>
+      </div>
+      <div class="container">
+        <form class="library-filters" id="libraryFilters" role="search">
+          <label class="library-search-field" for="bookSearch">
+            <span class="sr-only">Search title, author, or topic</span>
+            <input id="bookSearch" name="q" type="search" autocomplete="off" placeholder="Search title, author, or topic" />
+          </label>
+          <label class="filter-select">
+            <span class="sr-only">Filter by category</span>
+            <select id="categoryFilter" name="category">
+              <option value="all">All categories</option>
+              <option>Qur’an and Tafsir</option>
+              <option>Hadith and Sunnah</option>
+              <option>Aqeedah</option>
+              <option>Fiqh</option>
+              <option>Seerah</option>
+              <option>Islamic History</option>
+              <option>Arabic Language</option>
+              <option>Islamic Studies for Beginners</option>
+            </select>
+          </label>
+          <label class="filter-select">
+            <span class="sr-only">Filter by language</span>
+            <select id="languageFilter" name="language">
+              <option value="all">All languages</option>
+              <option value="English">English</option>
+              <option value="Arabic">Arabic</option>
+            </select>
+          </label>
+          <button class="btn btn-secondary clear-filters" id="clearFilters" type="button">Clear filters</button>
+        </form>
+
+        <div class="category-browser" role="group" aria-label="Browse by category">
+          <span>Browse by category</span>
+          <div class="category-chips" id="categoryChips"></div>
+        </div>
+
+        <div class="catalogue-heading">
+          <h2 class="catalogue-title">All books</h2>
+          <p class="result-count" id="resultCount" aria-live="polite"></p>
+        </div>
+        <div class="book-grid" id="bookResults"></div>
+      </div>
+    </section>
+
+    <section class="section-light library-sources" aria-labelledby="sources-heading">
+      <div class="container section-header">
+        <div>
+          <p class="section-label">Explore more</p>
+          <h2 id="sources-heading">External library directory</h2>
+        </div>
+      </div>
+      <div class="container source-grid">
+        <article class="source-card">
+          <p class="card-tag">135 languages listed by the source</p>
+          <h3>IslamHouse</h3>
+          <p>A searchable catalogue of Islamic books and other learning materials. English and Arabic book pages and their source-provided PDF links were checked for this selection.</p>
+          <p class="source-languages"><strong>Languages checked:</strong> English and Arabic</p>
+          <a class="resource-link" href="https://islamhouse.com/en/" target="_blank" rel="noopener noreferrer">Visit IslamHouse<span aria-hidden="true"> ↗</span></a>
+        </article>
+        <article class="source-card">
+          <p class="card-tag">Online catalogue and reader</p>
+          <h3>Muslim Library</h3>
+          <p>Browse its catalogue and open individual book pages to read on the source site. Some listings also provide source-hosted PDF downloads.</p>
+          <p class="source-languages"><strong>Languages checked:</strong> English and Arabic catalogue entries</p>
+          <a class="resource-link" href="https://www.muslim-library.com/english/" target="_blank" rel="noopener noreferrer">Visit Muslim Library<span aria-hidden="true"> ↗</span></a>
+          <a class="resource-link" href="https://www.muslim-library.com/category/english/feed/?lang=English" target="_blank" rel="noopener noreferrer">Open the English catalogue RSS feed<span aria-hidden="true"> ↗</span></a>
+        </article>
+      </div>
+      <div class="container library-disclaimer">
+        <p>These links are provided for discovery, not as mosque approval of every publication or opinion. Categories are for browsing only and do not assess authenticity or scholarly standing. This directory is not a source of fatwas. Check each source’s terms and publication details. No books are hosted on this website.</p>
+        <p>Recently added titles are not shown because source dates are not consistently described as publication or catalogue dates.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© 2026 Ridwanullah Central Mosque — Ebutte-Igbogbo, Ikorodu, Lagos</p>
+      <p><a href="index.html">Return to the mosque website</a></p>
+    </div>
+  </footer>
+
+  <script src="site-ui.js"></script>
+  <script src="library-data.js"></script>
+  <script src="library.js"></script>
+</body>
+</html>

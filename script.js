@@ -74,20 +74,22 @@ const defaultDhikr = [
 ];
 
 // =====================================================
-// MOSQUE IQAMAH TIMES - EDIT THESE VALUES MANUALLY
-// Leave a value null until the mosque confirms its time.
-// These values are separate from Aladhan Adhan timings.
+// MOSQUE IQAMAH TIMES - CONFIRMED
+// Edit these values manually if the mosque changes them.
+// Times use 24-hour format (HH:mm).
+// These values are separate from Adhan timings.
 // =====================================================
 const IQAMAH_TIMES = {
-  Fajr: null,
-  Dhuhr: null,
-  Asr: null,
-  Maghrib: null,
-  Isha: null,
+  Fajr: "05:40",    // 5:40 AM
+  Dhuhr: "13:00",   // 1:00 PM
+  Asr: "16:00",     // 4:00 PM
+  Maghrib: "18:45", // 6:45 PM
+  Isha: "20:00",    // 8:00 PM
 };
 
+
 const JUMUAH_TIME = '2:30 PM';
-const JUMUAH_EVENT_COUNT = 52;
+const JUMUAH_EVENT_COUNT = 4;
 const PRAYER_TIME_ZONE = 'Africa/Lagos';
 const PRAYER_REFRESH_INTERVAL = 60 * 1000;
 const PRAYER_RETRY_INTERVAL = 30 * 60 * 1000;
@@ -115,13 +117,10 @@ function readStoredInteger(key, fallback, minimum = 0, maximum = 1000000) {
   return Number.isSafeInteger(value) && value >= minimum && value <= maximum ? value : fallback;
 }
 
-const savedTheme = readStorage('masjid-theme', 'light');
-
 const state = {
   activeDate: new Date(),
   selectedDate: null,
   filter: 'upcoming',
-  theme: ['light', 'dark', 'system'].includes(savedTheme) ? savedTheme : 'light',
   dhikrValue: defaultDhikr[0].value,
   dhikrCount: readStoredInteger('masjid-dhikr-count', 0),
   target: readStoredInteger('masjid-dhikr-target', 33, 1),
@@ -701,63 +700,6 @@ function initializeCalendarButtons() {
   document.getElementById('nextMonth').addEventListener('click', () => changeMonth(1));
 }
 
-function applyTheme(theme) {
-  state.theme = ['light', 'dark', 'system'].includes(theme) ? theme : 'light';
-  let resolvedTheme = state.theme;
-  if (resolvedTheme === 'system') {
-    resolvedTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  }
-  document.documentElement.dataset.theme = resolvedTheme;
-  const button = document.getElementById('themeToggle');
-  const label = button?.querySelector('.theme-toggle-label');
-
-  if (label) {
-    label.textContent = resolvedTheme === 'dark' ? '☀️ Light mode' : '🌙 Dark mode';
-  }
-
-  button?.setAttribute('aria-pressed', String(resolvedTheme === 'dark'));
-  button?.setAttribute('aria-label', `Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} mode`);
-  writeStorage('masjid-theme', state.theme);
-}
-
-function initializeThemeToggle() {
-  const themeToggle = document.getElementById('themeToggle');
-
-  themeToggle?.addEventListener('click', () => {
-    const currentTheme = document.documentElement.dataset.theme;
-    applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
-  });
-
-  applyTheme(state.theme);
-
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    if (state.theme === 'system') applyTheme('system');
-  });
-}
-
-function initializeMobileNav() {
-  const toggle = document.querySelector('.menu-toggle');
-  const nav = document.querySelector('.main-nav');
-
-  if (!toggle || !nav) {
-    return;
-  }
-
-  toggle.addEventListener('click', () => {
-    const isOpen = nav.classList.toggle('nav-open');
-    toggle.setAttribute('aria-expanded', String(isOpen));
-    toggle.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
-  });
-
-  nav.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      nav.classList.remove('nav-open');
-      toggle.setAttribute('aria-expanded', 'false');
-      toggle.setAttribute('aria-label', 'Open menu');
-    });
-  });
-}
-
 function renderQuranResources() {
   const container = document.getElementById('quranResults');
   if (!container) return;
@@ -917,8 +859,8 @@ function initializeSafely(name, initializer) {
 
 function init() {
   [
-    ['Theme', initializeThemeToggle],
-    ['Navigation', initializeMobileNav],
+    ['Theme', window.mosqueSiteUI.initializeThemeToggle],
+    ['Navigation', window.mosqueSiteUI.initializeMobileNav],
     ['Calendar controls', initializeCalendarButtons],
     ['Qur’an resources', renderQuranResources],
     ['Dhikr counter', initializeDhikr],
