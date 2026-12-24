@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ridwanullah Central Mosque | Ikorodu, Lagos | Prayer Times & Community</title>
   <meta name="description" content="Ridwanullah Central Mosque in Ikorodu, Lagos serves the community with prayer times, Islamic education, events, Qur'an resources, and local mosque information." />
-  <meta name="theme-color" content="#0f3d2e" />
+  <meta name="theme-color" content="#FBF7EF" />
   <link rel="canonical" href="https://ridwanullahikorodu.netlify.app/" />
   <link rel="icon" href="/images/profile.jpeg" type="image/jpeg" />
   <meta property="og:title" content="Ridwanullah Central Mosque" />
@@ -24,10 +24,9 @@
 
   <header class="site-header">
     <div class="container header-inner">
-      <a href="#home" class="brand" aria-label="Ridwanullah Central Mosque home">
-        <img class="profile-image" src="images/profile.jpeg" alt="Ridwanullah Central Mosque building" />
-        <div>
-          <span class="brand-name">Ridwanullah Central Mosque</span>
+      <a href="#home" class="brand" aria-label="Central Mosque Ridwanullah home">
+        <div class="brand-copy">
+          <span class="brand-name">Central Mosque Ridwanullah</span>
           <span class="brand-location">Ikorodu, Lagos</span>
         </div>
       </a>
@@ -56,13 +55,11 @@
     <section id="home" class="hero-section">
       <div class="container hero-content">
         <div class="hero-copy">
-          <p class="eyebrow">Welcome to Central Mosque Ridwanullah</p>
-          <h1>Faith, learning, and community for every generation.</h1>
+          <p class="hero-bismillah" lang="ar" dir="rtl">بسم الله الرحمن الرحيم</p>
+          <h1>A Place of Worship, Knowledge and Community.</h1>
           <p class="hero-text">A welcoming place for daily worship, Islamic education, and meaningful service for the Ikorodu community.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#prayer-times">View Prayer Times</a>
-            <a class="btn btn-secondary" href="#knowledge">Explore Knowledge</a>
-            <a class="btn btn-secondary" href="library.html">Browse Islamic Library</a>
           </div>
           <ul class="hero-pills" aria-label="Mosque values">
             <li>Daily prayers</li>
@@ -71,15 +68,21 @@
           </ul>
         </div>
 
-        <div class="hero-panel">
-          <div class="live-status">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span>Today's spiritual focus</span>
-          </div>
-          <h2 id="nextPrayerName" aria-live="polite">Next prayer</h2>
-          <p class="prayer-time-large" id="nextPrayerTime">--</p>
-          <p class="countdown-text" id="countdownText" aria-live="off">Loading prayer times...</p>
-          <p class="today-date" id="todayDate">Today: --</p>
+        <div class="hero-visual">
+          <aside class="hero-panel" aria-label="Next prayer countdown">
+            <div class="live-status">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>Prayer schedule · Ikorodu</span>
+            </div>
+            <div class="hero-prayer-info">
+              <h2 id="nextPrayerName" aria-live="polite">Next prayer</h2>
+              <p class="prayer-time-large" id="nextPrayerTime">--</p>
+            </div>
+            <div class="hero-prayer-meta">
+              <p class="countdown-text" id="countdownText" aria-live="off">Loading prayer times...</p>
+              <p class="today-date" id="todayDate">Today: --</p>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
@@ -344,6 +347,8 @@
   </footer>
 
   <script src="site-ui.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

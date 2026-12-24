@@ -73,27 +73,14 @@ const defaultDhikr = [
   { label: 'Astaghfirullah', value: 'Astaghfirullah' },
 ];
 
-// =====================================================
-// MOSQUE IQAMAH TIMES - CONFIRMED
-// Edit these values manually if the mosque changes them.
-// Times use 24-hour format (HH:mm).
-// These values are separate from Adhan timings.
-// =====================================================
-const IQAMAH_TIMES = {
-  Fajr: "05:40",    // 5:40 AM
-  Dhuhr: "13:00",   // 1:00 PM
-  Asr: "16:00",     // 4:00 PM
-  Maghrib: "18:45", // 6:45 PM
-  Isha: "20:00",    // 8:00 PM
-};
-
-
 const JUMUAH_TIME = '2:30 PM';
 const JUMUAH_EVENT_COUNT = 4;
+const IQAMAH_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 const PRAYER_TIME_ZONE = 'Africa/Lagos';
 const PRAYER_REFRESH_INTERVAL = 60 * 1000;
 const PRAYER_RETRY_INTERVAL = 30 * 60 * 1000;
-const PRAYER_API_URL = 'https://api.aladhan.com/v1/timingsByCity?city=Ikorodu&country=Nigeria&method=2';
+const IQAMAH_REFRESH_INTERVAL = 5 * 60 * 1000;
+const PRAYER_API_URL = 'https://api.aladhan.com/v1/timings?latitude=6.6191233&longitude=3.5041271&method=3';
 
 function readStorage(key, fallback) {
   try {
@@ -126,13 +113,17 @@ const state = {
   target: readStoredInteger('masjid-dhikr-target', 33, 1),
   prayerTimes: null,
   prayerApiError: null,
+  iqamahTimes: null,
+  iqamahError: 'Loading Iqamah times…',
 };
 
 let countdownTimerId = null;
 let prayerRefreshTimerId = null;
+let iqamahRefreshTimerId = null;
 let lastPrayerRequestDate = null;
 let lastPrayerRequestAt = 0;
 let isPrayerRequestPending = false;
+let isIqamahRequestPending = false;
 
 function buildWeeklyJummahEvents(reference = new Date(), count = JUMUAH_EVENT_COUNT) {
   const firstFriday = new Date(reference);
@@ -196,7 +187,7 @@ function formatPrayerDate(date) {
 function parseApiTime(value, reference = new Date()) {
   if (typeof value !== 'string') return null;
 
-  const match = /^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?/i.exec(value.trim());
+  const match = /^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i.exec(value.trim());
   if (!match) return null;
 
   let hour = Number(match[1]);
@@ -226,6 +217,10 @@ function timeStringToDate(value, reference = new Date()) {
 }
 
 function getPrayerScheduleSourceLabel() {
+  if (state.prayerTimes?.length && state.prayerApiError) {
+    return state.prayerApiError;
+  }
+
   return state.prayerApiError
     ? 'Unable to load calculated prayer times. Confirm Adhan and Iqamah with the mosque.'
     : 'Calculated Adhan times from Aladhan. Iqamah times are set by the mosque.';
@@ -287,8 +282,17 @@ async function loadPrayerTimes() {
     renderPrayerSchedule();
     updatePrayerDisplay();
   } catch (error) {
-    state.prayerTimes = null;
-    state.prayerApiError = 'Public prayer timetable could not be loaded right now.';
+    const canKeepPreviousPrayerTimes = Boolean(
+      state.prayerTimes?.length
+      && lastPrayerRequestDate === requestedDate
+      && getPrayerDateKey() === requestedDate
+    );
+    if (!canKeepPreviousPrayerTimes) {
+      state.prayerTimes = null;
+    }
+    state.prayerApiError = canKeepPreviousPrayerTimes
+      ? 'Unable to refresh prayer times. Showing previously loaded times.'
+      : 'Public prayer timetable could not be loaded right now.';
     console.error('Unable to load Aladhan prayer timings.', error);
     renderPrayerSchedule();
     updatePrayerDisplay();
@@ -297,6 +301,55 @@ async function loadPrayerTimes() {
     lastPrayerRequestDate = requestedDate;
     lastPrayerRequestAt = Date.now();
     isPrayerRequestPending = false;
+  }
+}
+
+async function loadIqamahTimes() {
+  if (isIqamahRequestPending) return;
+
+  isIqamahRequestPending = true;
+  try {
+    const client = window.mosqueSupabase;
+    if (!client) {
+      throw new Error('Supabase is not configured. Add the project URL and publishable key in supabase-client.js.');
+    }
+
+    const { data, error } = await client
+      .from('iqamah_settings')
+      .select('fajr, dhuhr, asr, maghrib, isha')
+      .eq('id', 1)
+      .single();
+
+    if (error) throw error;
+    if (!data) throw new Error('No Iqamah settings record was found for id 1.');
+
+    const iqamahTimes = {
+      Fajr: data.fajr,
+      Dhuhr: data.dhuhr,
+      Asr: data.asr,
+      Maghrib: data.maghrib,
+      Isha: data.isha,
+    };
+
+    for (const prayer of IQAMAH_PRAYERS) {
+      if (typeof iqamahTimes[prayer] !== 'string' || !/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(iqamahTimes[prayer])) {
+        throw new Error(`Supabase returned an invalid 24-hour Iqamah time for ${prayer}.`);
+      }
+      iqamahTimes[prayer] = iqamahTimes[prayer].slice(0, 5);
+    }
+
+    state.iqamahTimes = iqamahTimes;
+    state.iqamahError = null;
+  } catch (error) {
+    if (!state.iqamahTimes) {
+      state.iqamahError = 'Iqamah times are currently unavailable.';
+    } else {
+      state.iqamahError = 'Unable to refresh Iqamah times. Showing previously loaded times.';
+    }
+    console.error('Unable to load valid Iqamah times from Supabase.', error);
+  } finally {
+    isIqamahRequestPending = false;
+    renderPrayerSchedule();
   }
 }
 
@@ -326,8 +379,11 @@ function createPrayerCell(text, className, role) {
 }
 
 function getIqamahDisplayTime(name) {
-  const time = IQAMAH_TIMES[name];
-  return parseApiTime(time) ? time : 'Not set';
+  const time = state.iqamahTimes?.[name];
+  if (!time) return '—';
+  return name === 'Fajr' && state.iqamahError
+    ? `${time} — ${state.iqamahError}`
+    : time;
 }
 
 function renderPrayerSchedule() {
@@ -341,17 +397,6 @@ function renderPrayerSchedule() {
   if (todayDate) todayDate.textContent = `${formatPrayerDate(today)} · ${getPrayerScheduleSourceLabel()}`;
 
   prayerTable.replaceChildren();
-  if (!state.prayerTimes) {
-    prayerTable.removeAttribute('role');
-    prayerTable.removeAttribute('aria-label');
-    const message = document.createElement('p');
-    message.className = 'prayer-row schedule-message';
-    message.setAttribute('role', 'status');
-    message.textContent = state.prayerApiError || 'Loading calculated Adhan times…';
-    prayerTable.appendChild(message);
-    return;
-  }
-
   prayerTable.setAttribute('role', 'table');
   prayerTable.setAttribute('aria-label', 'Calculated Adhan and mosque Iqamah times');
   const header = document.createElement('div');
@@ -364,15 +409,31 @@ function renderPrayerSchedule() {
   );
   prayerTable.appendChild(header);
 
-  state.prayerTimes.forEach((entry) => {
+  if (!state.iqamahTimes && state.iqamahError !== 'Loading Iqamah times…') {
+    const statusRow = document.createElement('div');
+    statusRow.className = 'prayer-row schedule-message';
+    statusRow.setAttribute('role', 'row');
+    statusRow.append(
+      createPrayerCell(
+        state.iqamahError || 'Iqamah times are temporarily unavailable.',
+        'schedule-message',
+        'cell',
+      ),
+    );
+    prayerTable.appendChild(statusRow);
+  }
+
+  const entries = state.prayerTimes || IQAMAH_PRAYERS.map((name) => ({ name, time: null }));
+  entries.forEach((entry) => {
     const row = document.createElement('div');
     row.className = 'prayer-row';
     row.dataset.prayer = entry.name;
     row.setAttribute('role', 'row');
-    const iqamah = Object.hasOwn(IQAMAH_TIMES, entry.name) ? getIqamahDisplayTime(entry.name) : '—';
+    const iqamah = IQAMAH_PRAYERS.includes(entry.name) ? getIqamahDisplayTime(entry.name) : '—';
+    const adhan = entry.time || (state.prayerApiError ? 'Unavailable' : 'Loading…');
     row.append(
       createPrayerCell(entry.name, 'prayer-name', 'rowheader'),
-      createPrayerCell(entry.time, 'prayer-time', 'cell'),
+      createPrayerCell(adhan, 'prayer-time', 'cell'),
       createPrayerCell(iqamah, 'prayer-time', 'cell'),
     );
     prayerTable.appendChild(row);
@@ -548,18 +609,45 @@ function renderEventList() {
 }
 
 function getNextPrayer(reference = new Date()) {
-  if (!state.prayerTimes?.length) return null;
+  if (!state.prayerTimes?.length || !state.iqamahTimes) return null;
 
   const now = new Date(reference);
-  const obligatoryPrayers = state.prayerTimes.filter((entry) => entry.name !== 'Sunrise');
-  const nextToday = obligatoryPrayers
-    .map((entry) => ({ ...entry, date: parseApiTime(entry.time, now) }))
-    .find((entry) => entry.date && entry.date > now);
+  const prayerEntries = new Map(
+    state.prayerTimes
+      .filter((entry) => IQAMAH_PRAYERS.includes(entry.name))
+      .map((entry) => [entry.name, entry]),
+  );
+  if (prayerEntries.size !== IQAMAH_PRAYERS.length) return null;
 
-  if (nextToday) return nextToday;
+  const events = [];
+  let previousIqamahDate = null;
+  for (const prayer of IQAMAH_PRAYERS) {
+    const entry = prayerEntries.get(prayer);
+    const iqamahTime = state.iqamahTimes[prayer];
+    if (
+      typeof iqamahTime !== 'string'
+      || !/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(iqamahTime)
+    ) {
+      return null;
+    }
 
-  const fajr = obligatoryPrayers.find((entry) => entry.name === 'Fajr');
-  if (!fajr) return null;
+    const adhanDate = parseApiTime(entry.time, now);
+    const iqamahDate = parseApiTime(iqamahTime, now);
+    if (
+      !adhanDate
+      || !iqamahDate
+      || iqamahDate < adhanDate
+      || (previousIqamahDate && adhanDate <= previousIqamahDate)
+    ) {
+      return null;
+    }
+
+    events.push(
+      { ...entry, date: adhanDate, phase: 'adhan' },
+      { ...entry, date: iqamahDate, time: iqamahTime, phase: 'iqamah' },
+    );
+    previousIqamahDate = iqamahDate;
+  }
 
   const prayerDateParts = getDatePartsInPrayerTimeZone(now);
   const tomorrow = new Date(Date.UTC(prayerDateParts.year, prayerDateParts.month - 1, prayerDateParts.day + 1));
@@ -568,7 +656,22 @@ function getNextPrayer(reference = new Date()) {
     month: tomorrow.getUTCMonth() + 1,
     day: tomorrow.getUTCDate(),
   };
-  return { ...fajr, date: parseApiTime(fajr.time, tomorrowParts) };
+  const fajr = prayerEntries.get('Fajr');
+  const fajrIqamahTime = state.iqamahTimes.Fajr;
+  const tomorrowFajrAdhanDate = parseApiTime(fajr.time, tomorrowParts);
+  const tomorrowFajrIqamahDate = parseApiTime(fajrIqamahTime, tomorrowParts);
+  if (
+    tomorrowFajrAdhanDate
+    && tomorrowFajrIqamahDate
+    && tomorrowFajrIqamahDate >= tomorrowFajrAdhanDate
+    && tomorrowFajrAdhanDate > previousIqamahDate
+  ) {
+    events.push({ ...fajr, date: tomorrowFajrAdhanDate, phase: 'adhan' });
+  }
+
+  return events
+    .filter((event) => event.date > now)
+    .sort((left, right) => left.date - right.date)[0] || null;
 }
 
 function formatCountdown(milliseconds) {
@@ -605,16 +708,29 @@ function updatePrayerDisplay() {
   const nextPrayer = getNextPrayer(now);
 
   if (!nextPrayer) {
-    setTextIfChanged('nextPrayerName', 'Prayer times unavailable');
-    setTextIfChanged('nextPrayerNameDetailed', 'Prayer times unavailable');
+    const prayerTimesUnavailable = !state.prayerTimes?.length;
+    const unavailableMessage = prayerTimesUnavailable
+      ? state.prayerApiError || 'Loading calculated Adhan times…'
+      : state.iqamahTimes
+        ? 'Iqamah schedule is invalid. Confirm with the mosque.'
+        : state.iqamahError || 'Iqamah times are currently unavailable.';
+    const unavailableLabel = prayerTimesUnavailable ? 'Prayer times unavailable' : 'Iqamah unavailable';
+    setTextIfChanged('nextPrayerName', unavailableLabel);
+    setTextIfChanged('nextPrayerNameDetailed', unavailableLabel);
     setTextIfChanged('nextPrayerTime', '--');
     setTextIfChanged('nextPrayerTimeDetailed', '--');
-    setTextIfChanged('countdownText', state.prayerApiError || 'Loading calculated Adhan times…');
-    setTextIfChanged('countdownTextDetailed', getPrayerScheduleSourceLabel());
+    setTextIfChanged('countdownText', unavailableMessage);
+    setTextIfChanged(
+      'countdownTextDetailed',
+      prayerTimesUnavailable ? getPrayerScheduleSourceLabel() : unavailableMessage,
+    );
+    updateNextPrayerHighlight(null);
     return;
   }
 
-  const nextPrayerLabel = `${nextPrayer.name} begins in`;
+  const nextPrayerLabel = nextPrayer.phase === 'iqamah'
+    ? `${nextPrayer.name} Iqamah in`
+    : `${nextPrayer.name} begins in`;
   const countdown = formatCountdown(nextPrayer.date - now);
   setTextIfChanged('nextPrayerName', nextPrayer.name);
   setTextIfChanged('nextPrayerNameDetailed', nextPrayer.name);
@@ -871,6 +987,8 @@ function init() {
   ].forEach(([name, initializer]) => initializeSafely(name, initializer));
 
   initializeSafely('Prayer schedule', renderPrayerSchedule);
+  // Load Iqamah separately so either timetable source can remain available on its own.
+  loadIqamahTimes();
   updatePrayerDisplay();
   loadPrayerTimes();
 
@@ -878,6 +996,19 @@ function init() {
   clearInterval(prayerRefreshTimerId);
   countdownTimerId = setInterval(updatePrayerDisplay, 1000);
   prayerRefreshTimerId = setInterval(refreshPrayerTimesIfNeeded, PRAYER_REFRESH_INTERVAL);
+
+  if (iqamahRefreshTimerId === null) {
+    iqamahRefreshTimerId = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadIqamahTimes();
+      }
+    }, IQAMAH_REFRESH_INTERVAL);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        loadIqamahTimes();
+      }
+    });
+  }
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {

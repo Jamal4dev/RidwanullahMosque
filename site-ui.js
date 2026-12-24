@@ -28,6 +28,11 @@
       : selectedTheme;
 
     document.documentElement.dataset.theme = resolvedTheme;
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) {
+      themeColor.content = resolvedTheme === 'dark' ? '#202A2C' : '#FBF7EF';
+    }
+
     const button = document.getElementById('themeToggle');
     const label = button?.querySelector('.theme-toggle-label');
 

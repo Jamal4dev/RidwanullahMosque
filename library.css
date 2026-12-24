@@ -1,3 +1,16 @@
+.brand {
+  gap: 0.8rem;
+}
+
+.profile-image {
+  flex: 0 0 58px;
+  width: 58px;
+  height: 58px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .library-hero {
   position: relative;
   overflow: hidden;
@@ -35,6 +48,7 @@
 .library-hero h1 {
   max-width: 13ch;
   margin: 0;
+  color: var(--primary-contrast);
   font-size: clamp(2.6rem, 6vw, 4.7rem);
   letter-spacing: -0.055em;
   line-height: 1.05;
@@ -377,5 +391,25 @@
     align-items: start;
     flex-direction: column;
     gap: 0.25rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .header-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .brand,
+  .brand > div {
+    min-width: 0;
+  }
+
+  .brand-name {
+    max-width: none;
+  }
+
+  .header-actions {
+    grid-column: 1;
+    justify-content: flex-end;
   }
 }

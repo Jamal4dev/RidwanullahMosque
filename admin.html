@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FBF7EF" />
+  <title>Administrator | Ridwanullah Central Mosque</title>
+  <link rel="icon" href="images/profile.jpeg" type="image/jpeg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <main class="page-shell">
+    <section class="auth-card" id="loginView" aria-labelledby="loginTitle">
+      <a class="brand" href="index.html" aria-label="Ridwanullah Central Mosque home">
+        <img src="images/profile.jpeg" alt="" />
+        <span>Ridwanullah Central Mosque</span>
+      </a>
+
+      <div class="card-heading">
+        <p class="eyebrow">Administrator access</p>
+        <h1 id="loginTitle">Sign in to your account</h1>
+        <p class="intro">Use your authorised mosque administrator account to continue.</p>
+      </div>
+
+      <form id="loginForm">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="username" inputmode="email" required />
+
+        <label for="password">Password</label>
+        <div class="password-field">
+          <input id="password" name="password" type="password" autocomplete="current-password" required />
+          <button class="password-toggle" id="passwordToggle" type="button" aria-label="Show password" aria-pressed="false">Show</button>
+        </div>
+
+        <p class="status-message" id="loginMessage" role="alert" aria-live="assertive"></p>
+        <button class="primary-button" id="loginButton" type="submit">
+          <span class="button-label">Sign in</span>
+          <span class="loading-indicator" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <a class="back-link" href="index.html">Return to mosque website</a>
+    </section>
+
+    <section class="dashboard-card" id="dashboardView" aria-labelledby="dashboardTitle" hidden>
+      <header class="dashboard-header">
+        <a class="brand" href="index.html">
+          <img src="images/profile.jpeg" alt="" />
+          <span>Ridwanullah Central Mosque</span>
+        </a>
+        <button class="secondary-button" id="logoutButton" type="button">Log out</button>
+      </header>
+
+      <div class="dashboard-content">
+        <p class="eyebrow">Administration</p>
+        <h1 id="dashboardTitle">Administrator Dashboard</h1>
+        <p class="welcome-message" id="welcomeMessage">Welcome.</p>
+
+        <section class="iqamah-panel" aria-labelledby="iqamahTitle">
+          <div class="iqamah-heading">
+            <span class="panel-icon" aria-hidden="true">◷</span>
+            <div>
+              <h2 id="iqamahTitle">Iqamah management</h2>
+              <p>Manage the saved congregation prayer times.</p>
+            </div>
+          </div>
+          <form id="iqamahForm" class="iqamah-form">
+            <div class="prayer-time-grid">
+              <label class="time-field" for="fajrTime">
+                <span>Fajr</span>
+                <input id="fajrTime" name="fajr" type="time" step="60" required disabled />
+              </label>
+              <label class="time-field" for="dhuhrTime">
+                <span>Dhuhr</span>
+                <input id="dhuhrTime" name="dhuhr" type="time" step="60" required disabled />
+              </label>
+              <label class="time-field" for="asrTime">
+                <span>Asr</span>
+                <input id="asrTime" name="asr" type="time" step="60" required disabled />
+              </label>
+              <label class="time-field" for="maghribTime">
+                <span>Maghrib</span>
+                <input id="maghribTime" name="maghrib" type="time" step="60" required disabled />
+              </label>
+              <label class="time-field" for="ishaTime">
+                <span>Isha</span>
+                <input id="ishaTime" name="isha" type="time" step="60" required disabled />
+              </label>
+            </div>
+            <div class="iqamah-form-footer">
+              <p class="updated-at">Last updated: <time id="updatedAt">Loading…</time></p>
+              <button class="primary-button save-button" id="saveIqamahButton" type="submit" disabled>
+                <span class="button-label">Save changes</span>
+                <span class="loading-indicator" aria-hidden="true"></span>
+              </button>
+            </div>
+          </form>
+        </section>
+        <p class="status-message dashboard-message" id="dashboardMessage" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
